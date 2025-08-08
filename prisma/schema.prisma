@@ -1,0 +1,590 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  email       String       @unique
+  password    String?
+  google_id   String?
+  linkedin_id String?
+  createdAt   DateTime     @default(now())
+  businesses  Business[]
+  identities  identities[]
+    userLeads   UserLeads[]   // <== Relation to leads
+  message_replied_leads message_replied_leads[]
+
+}
+
+model Business {
+  id                    String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                String           @db.Uuid
+  websiteUrl            String
+  companyName           String
+  summary               String?
+  industry              String?
+  valueProposition      String?
+  businessType          BusinessType
+  createdAt             DateTime         @default(now())
+  user                  User             @relation(fields: [userId], references: [id])
+  GTMStrategy           GTMStrategy[]
+  icps                  ICP[]
+  keyProductsOrServices ProductService[]
+}
+
+model ProductService {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  businessId String   @db.Uuid
+  name       String
+  business   Business @relation(fields: [businessId], references: [id])
+}
+
+model ICP {
+  id                           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  businessId                   String     @db.Uuid
+  title                        String
+  name                         String?    // ✅ From @name
+  gender                       String?
+  ageRange                     String?    // ✅ Maps to @age
+  profile_pic_url              String?
+  jobTitle                     String?
+  position                     String?
+  location_city                String?
+  location_country             String?
+
+  personality_traits           String?
+  communication_preferences    String?
+  values_motivators            String?
+  hobbies                      String?
+  influence_network            String?
+
+  goals_obj_responsibilities   String?
+  goals_obj_pain_points        String?
+  goals_obj_metric_affected    String?
+  goals_obj_tactical_problem   String?
+  goals_obj_root_cause         String?
+  goals_obj_business_impact    String?
+  goals_obj_dream_outcome      String?
+  goals_obj_social_media       String?
+
+  tech_stack_current           String?
+  tech_adoption_pattern        String?
+  integration_requirements     String?
+  digital_transformation_stage String?
+  compliance_requirements      String?
+
+  company_size                 String?
+  company_industries           String?
+  company_revenue_growth       String?
+  company_location_city        String?
+  company_location_country     String?
+  company_b2b_b2c              String?
+  company_targets              String?
+  company_growth_indicators    String?
+  company_competitive_position String?
+
+  buying_process_complexity        String?
+  purchase_authority_level         String?
+  evaluation_criteria_primary      String?
+  evaluation_criteria_secondary    String?
+  vendor_selection_process         String?
+  risk_tolerance_profile           String?
+  reference_requirements           String?
+  buying_triggers                  String?
+  seasonal_buying_patterns         String?
+  competitive_displacement_signals String?
+  expansion_triggers               String?
+  urgency_accelerators             String?
+
+  lifetime_value_predictors     String?
+  upsell_expansion_potential    String?
+  referral_probability          String?
+  retention_risk_factors        String?
+  deal_size_influencers         String?
+
+  out_touchpoints               String?
+  out_message_resonance         String?
+  out_timing_optimization       String?
+  out_personalization_hooks     String?
+  out_social_proof_preferences  String?
+  out_alternatives              String?
+  out_risk_of_inaction          String?
+  out_value_proposition_alignment String?
+  out_free_resource_strategy    String?
+  out_tone_optimization         String?
+
+  path_discovery_channels       String?
+  path_evaluation_process       String?
+  path_decision_timeline        String?
+  path_implementation_planning  String?
+  path_objection_patterns       String?
+  path_success_validation       String?
+
+  scoring_positive_indicators      String?
+  scoring_negative_signals         String?
+  scoring_intent_weights           String?
+  scoring_firmographic_multipliers String?
+  scoring_timing_factors           String?
+
+  // Derived / Legacy / UI Fields (preserved as requested)
+  companyDetail                 String?
+  location                      String?
+  industry                      String?
+  companySize                   String?
+  goalsAndObjectives            String?
+  pathToPurchase                String?
+  preferredChannels             String?
+  decisionMakingRole            String?
+  painPoints                    String?
+  imageUrl                      String?
+  target_job_titles             String?
+
+  summary                       String?
+  rolesResponsibilites          String?
+  outReach                      String?
+
+  status                        Boolean   @default(true)
+  retry                         Boolean   @default(false)
+  createdAt                     DateTime  @default(now())
+
+  GTMStrategy                   GTMStrategy[]
+  business                      Business   @relation(fields: [businessId], references: [id])
+}
+
+
+model GTMStrategy {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  gtmName               String
+  goals                 String?
+  mainObjectives        String?
+  targetCount           Int
+  targetTimeFrameInDays Int
+  gtmDuration           Int?
+  targetAudienceICPId   String   @db.Uuid
+  keyCustomerPainPoint  String?
+  coreValueProposition  String?
+  businessId            String   @db.Uuid
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  business              Business @relation(fields: [businessId], references: [id])
+  icp                   ICP      @relation(fields: [targetAudienceICPId], references: [id])
+ campaigns              Campaign[]
+
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model audience {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  audience_name String
+  created_by    String    @db.Uuid
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime  @default(now()) @db.Timestamptz(6)
+  description   String?
+  deleted_at    DateTime?
+   audienceLeads audienceLeads[]
+   campaignAudience campaignAudience[]
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model leads {
+  id           String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  bio          String?
+  picture      String?
+  profile_url  String
+  location     String?
+  created_at   DateTime  @default(now()) @db.Timestamp(6)
+  updated_at   DateTime? @db.Timestamp(6)
+  first_name   String?
+  last_name    String?
+  company_name String?
+  phone        String?
+  unsubscribed Boolean?  @default(false)
+  pro_email    String?
+  perso_email  String?
+  job          String?
+  website      String?
+  industry     String?
+  linkedin     String?
+  twitter      String?
+  gender       String?
+  email_status String?
+  github_url String?
+  facebook_url String?
+  extrapolated_email_confidence String?
+  employment_history Json?
+  state        String?
+  city         String?
+  country      String?
+  organization Json?
+  departments  Json?
+  subdepartments Json?
+  seniority    String?
+  functions    Json?
+  deleted_at   DateTime?
+
+  has_replied  Boolean @default(false)
+  audienceLeads audienceLeads[]
+  campaignLeads CampaignLeads[]
+  userLeads      UserLeads[]    // <== Relation to users
+  message_replied_leads message_replied_leads[]
+
+
+}
+model UserLeads {
+  id         String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  user_id    String   @db.Uuid
+  lead_id    String   @db.Uuid
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+  deleted_at DateTime?
+  has_replied  Boolean @default(false)
+  user       User     @relation(fields: [user_id], references: [id])
+  lead       leads    @relation(fields: [lead_id], references: [id])
+
+  @@unique([user_id, lead_id])
+  @@map("user_leads") // Optional: matches DB table name
+
+}
+
+model message_replied_leads {
+  id         String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  user_id    String   @db.Uuid
+  lead_id    String   @db.Uuid
+  identity_id String  @db.Uuid
+  created_at DateTime @default(now())
+
+  user       User     @relation(fields: [user_id], references: [id])
+  lead       leads    @relation(fields: [lead_id], references: [id])
+  identity    identities @relation(fields: [identity_id], references: [id]) // ✅ Add this line
+
+  @@unique([user_id, lead_id,identity_id])
+  @@map("message_replied_leads") // 👈 This must be different from "user_leads"
+
+}
+
+
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model edges {
+  id             Int     @default(autoincrement())
+  workflow_id    Int
+  source_node_id Int
+  target_node_id Int
+  type           String  @db.VarChar(50)
+  label          String?
+  style          Json?
+
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model gmail_identities {
+  id           String    @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  user_id      String    @db.Uuid
+  email        String    @db.VarChar(255)
+  access_token String    @db.VarChar(512)
+  created_at   DateTime? @default(now()) @db.Timestamp(6)
+  updated_at   DateTime? @default(now()) @db.Timestamp(6)
+
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model identities {
+  id         String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name       String    @db.VarChar(225)
+  image      String?   @db.VarChar(225)
+  company_name      String?   @db.VarChar(225)
+  email      String?   @db.VarChar(225)
+  user_id    String    @db.Uuid
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  updated_at DateTime? @default(now()) @db.Timestamp(6)
+  deleted_at DateTime?
+  user       User      @relation(fields: [user_id], references: [id])
+
+    connection_requests identity_connection_request[]
+  // Back relation with matching name
+  inboxMessages     Inbox[]                       @relation("Inbox_identity_id")
+    message_replied_leads message_replied_leads[]
+
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model identity_connection_request {
+  id                String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  connection_status String
+  type              String
+  identity_id       String    @db.Uuid
+  identity          identities  @relation(fields: [identity_id], references: [id])
+
+  connection_data   String
+  created_at        DateTime? @default(now()) @db.Timestamp(6)
+  updated_at        DateTime? @db.Timestamp(6)
+  result_status     String?
+  result            String?
+  verification_code String?
+  driver_session    String?
+  capcha_data       Json?
+  full_name         String?   @default("") @db.VarChar(255)
+
+
+
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model import_leads_request {
+  id            Int       @default(autoincrement())
+  identity_id   String    @db.Uuid
+  audience_id   String    @db.Uuid
+  total_leads   Int?      @default(0)
+  total_fetched Int?      @default(0)
+  search_url    String?
+  created_at    DateTime? @default(now()) @db.Timestamp(6)
+  updated_at    DateTime? @default(now()) @db.Timestamp(6)
+
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model linkedin_identities {
+  id          String    @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  user_id     String    @db.Uuid
+  email       String    @db.VarChar(255)
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  updated_at  DateTime? @default(now()) @db.Timestamp(6)
+  identity_id String    @db.Uuid
+
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model nodes {
+  id          Int     @default(autoincrement())
+  workflow_id Int
+  type        String  @db.VarChar(50)
+  position_x  Int
+  position_y  Int
+  label       String?
+  nodes_style Json?
+
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model EmailIdenties {
+  id          String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  identity_id String    @db.Uuid
+  key         String
+  value       String
+  status      Boolean   @default(true)
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  updated_at  DateTime? @default(now()) @db.Timestamp(6)
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model workflows {
+  id          Int     @default(autoincrement())
+  name        String  @db.VarChar(255)
+  description String?
+
+  @@ignore
+}
+
+model action_limits {
+  id          String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  identity_id String   @db.Uuid
+  key         String   @db.VarChar(255)
+  value       Int
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime @default(now()) @db.Timestamptz(6)
+
+  @@id([identity_id, key])
+}
+
+model Campaign {
+  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name               String?
+  status             String?
+  created_by         String?              @db.Uuid
+  gtmId              String?              @db.Uuid
+  audience_id        String?              @db.Uuid
+  created_at         DateTime             @default(now())
+  updated_at         DateTime             @updatedAt
+  deleted_at         DateTime?
+  start_date         String?              @default("Immediate")
+  time_zone          String?
+  days_of_week       String?
+  sending_hours      String?
+  max_connections    Int?
+  max_messages       Int?
+  max_emails         Int?
+  pause_on_reply     Boolean?
+  track_opens        Boolean?
+  track_clicks       Boolean?
+  gtm_name           String?
+  objective          String?
+  success_metric     String?
+  target             Int?
+  audience           String?
+  pain_point         String?
+  value_prop         String?
+  gtmDetail          GTMStrategy?             @relation(fields: [gtmId], references: [id])
+  identities         CampaignIdentities[]
+  nodes              CampaignNodes[]
+  CampaignNodesEdges CampaignNodesEdges[]
+  workers            CampaignWorker[]
+  campaignLeads      CampaignLeads[]
+  campaignAudience   campaignAudience[]
+}
+
+model CampaignLeads {
+  id          String   @id @default(uuid()) @db.Uuid
+  campaign_id String   @db.Uuid
+  lead_id     String   @db.Uuid
+  is_completed Boolean @default(false)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  campaign    Campaign @relation(fields: [campaign_id], references: [id])
+  lead        leads @relation(fields: [lead_id], references: [id])
+  @@map("campaign_leads")
+}
+
+model campaignAudience {
+   id          String   @id @default(uuid()) @db.Uuid
+  audience_id  String   @db.Uuid
+  campaign_id     String   @db.Uuid
+  is_completed Boolean @default(false)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  audience    audience @relation(fields: [audience_id], references: [id])
+  campaign        Campaign @relation(fields: [campaign_id], references: [id])
+
+  @@map("campaign_audience")
+}
+
+model audienceLeads {
+  id          String   @id @default(uuid()) @db.Uuid
+  audience_id String   @db.Uuid
+  lead_id     String   @db.Uuid
+  is_completed Boolean @default(false)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  audience    audience @relation(fields: [audience_id], references: [id])
+  lead        leads @relation(fields: [lead_id], references: [id])
+
+  @@map("audience_leads")
+}
+
+model CampaignIdentities {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaign_id String    @db.Uuid
+  identity_id String    @db.Uuid
+  deleted_at  DateTime?
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  campaign    Campaign  @relation(fields: [campaign_id], references: [id])
+}
+
+model CampaignNodes {
+  id             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaign_id    String               @db.Uuid
+  node_type      String
+  type           String
+  wait_node_time Int?
+  position_x     Int
+  position_y     Int
+  label          String
+  audio_file     String?
+  message        Json?
+  node_style     String?
+  node_data      String?
+  action_key     String?
+  status         String?              @default("pending")
+  created_at     DateTime             @default(now())
+  updated_at     DateTime             @updatedAt
+  campaign       Campaign             @relation(fields: [campaign_id], references: [id])
+  edges_from     CampaignNodesEdges[] @relation("SourceNode")
+  edges_to       CampaignNodesEdges[] @relation("TargetNode")
+
+}
+
+model CampaignNodesEdges {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaign_id    String        @db.Uuid
+  source_node_id String        @db.Uuid
+  target_node_id String        @db.Uuid
+  condition      String?
+  edges_style    Json?
+  wait_time      Int?
+  label          String?
+  labelStyle     Json?
+  labelBgStyle   Json?
+  campaign       Campaign      @relation(fields: [campaign_id], references: [id])
+  source_node    CampaignNodes @relation("SourceNode", fields: [source_node_id], references: [id])
+  target_node    CampaignNodes @relation("TargetNode", fields: [target_node_id], references: [id])
+}
+
+model CampaignWorker {
+  id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaign_id          String    @db.Uuid
+  campaign_identity_id String    @db.Uuid
+  lead_id              String
+  execution_node       String    @db.Uuid
+  previous_worker_id   String?   @db.Uuid
+  type                 String
+  execution_cretirea   String?
+  execution_time       DateTime
+  execution_status     String
+  execution_result     String?
+  has_replied          Boolean @default(false)
+  executed_at          DateTime?
+  next_node_added      String?   @default("pending")
+  campaign             Campaign  @relation(fields: [campaign_id], references: [id])
+}
+
+model Inbox {
+  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String?  @db.Uuid
+  identity_id  String?  @db.Uuid
+  from         String  @db.Uuid
+  to           String  @db.Uuid
+  type         String
+  message      String?
+  message_id   String?
+  message_type String? @default("mail")
+  created_at DateTime  @default(now())
+   has_replied  Boolean @default(false)
+ // Relation (must include the relation name to match the other side)
+  identity     identities? @relation("Inbox_identity_id", fields: [identity_id], references: [id])
+
+}
+
+model Attachments {
+  id              String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  inbox_id        String @db.Uuid
+  attachment_type String
+  attachment      String
+}
+
+model DefaultTemplates {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String    @db.VarChar(255)
+  images     String?   @db.VarChar(255)
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@map("default_templates")
+}
+
+enum BusinessType {
+  B2B
+  B2C
+  BOTH
+}
