@@ -5,10 +5,10 @@ import app from './app';
 import prisma from './client';
 import config from './config/config';
 import logger from './config/logger';
-// import { runAllCampaignWorkers } from './campaign/campaignWorkerEngine';
-// import { startAllCronJobs, stopAllCronJobs, setupGracefulShutdown } from './cron';
-// import { runAllCampaignWorkers } from './campaign/workerEngine';
-// import { checkRepliedMessage } from './campaign/messageReplied';
+ 
+import { startAllCronJobs, stopAllCronJobs, setupGracefulShutdown } from './cron';
+import { runAllCampaignWorkers } from './campaign/workerEngine';
+import { checkRepliedMessage } from './campaign/messageReplied';
 
 let server: Server;
 
@@ -33,8 +33,8 @@ const startCampaignCron = () => {
     logger.info(`🚀 [${new Date().toISOString()}] Starting scheduled campaign worker execution`);
 
     try {
-      // await runAllCampaignWorkers();
-      // await checkRepliedMessage()
+      await runAllCampaignWorkers();
+      await checkRepliedMessage()
       const duration = Date.now() - startTime;
       logger.info(`✅ [${new Date().toISOString()}] Campaign workers completed successfully in ${duration}ms`);
     } catch (error) {

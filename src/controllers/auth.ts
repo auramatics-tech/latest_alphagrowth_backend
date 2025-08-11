@@ -7,6 +7,7 @@ import Password from '../utils/password';
  
 import { log } from 'node:console';
 import { USER_PROFILE_STATUS } from '../config/constants';
+import { findOne, generateToken } from '../services/users';
 
 const loginUser = catchAsync(async (req, res): Promise<any> => {
   try {
@@ -38,7 +39,7 @@ const loginUser = catchAsync(async (req, res): Promise<any> => {
       });
     }
 
-    const userExist = await  findOn({
+    const userExist = await  findOne({
       where: {
         email
       }
@@ -116,7 +117,7 @@ const loginUser = catchAsync(async (req, res): Promise<any> => {
       //     algorithm: 'HS256'  // Using HMAC-SHA256 instead of RSA
       //   }
       // );
-      const token = UserService.generateToken(userExist.id);
+      const token = generateToken(userExist.id);
       console.log('JWT token generated successfully');
 
       // Get user details without sensitive information
@@ -170,7 +171,7 @@ const loginUser = catchAsync(async (req, res): Promise<any> => {
 const checkUserProfile = async (id: string): Promise<number> => {
   try {
     let status: number = USER_PROFILE_STATUS.sign_up;
-    const businesses = await BusinessService.findBusinessesByUserId(id);
+    const businesses = await findBusinessesByUserId(id);
     const icps = await ICPService.findICPsByUserId(id);
     const gtmStrategies = await GTMService.findGTMStrategiesByUserId(id);
 
